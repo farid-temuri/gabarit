@@ -1,9 +1,27 @@
 {
   "name": "gabarit",
-  "version": "0.0.1",
+  "version": "0.0.2",
+  "description": "Railed agent skills behind one local MCP: signed, verified, run step by step.",
+  "keywords": [
+    "agent",
+    "claude",
+    "mcp",
+    "rails",
+    "skills"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/farid-temuri/gabarit.git"
+  },
   "bin": {
     "gabarit": "src/index.ts"
   },
+  "files": [
+    "src",
+    "skills",
+    "!src/**/*.test.ts"
+  ],
   "type": "module",
   "scripts": {
     "start": "bun src/index.ts",
@@ -24,16 +42,6 @@
     "oxlint": "^1.98.0",
     "typescript": "^7.1.2"
   },
-  "description": "Railed agent skills behind one local MCP: signed, verified, run step by step.",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/farid-temuri/gabarit.git"
-  },
-  "files": [
-    "src",
-    "skills",
-    "!src/**/*.test.ts"
-  ],
   "engines": {
     "bun": ">=1.3"
   }
