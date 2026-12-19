@@ -1,4 +1,4 @@
 {
   "printWidth": 120,
-  "ignorePatterns": ["dist", "node_modules", "bun.lock"]
+  "ignorePatterns": ["bench/.venv", "bench/runs", "bun.lock", "dist", "node_modules"]
 }

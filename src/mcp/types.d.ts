@@ -1,11 +1,13 @@
 import type { Catalog } from "../catalog/catalog.ts";
 import type { Orchestrator } from "../orchestrator/orchestrator.ts";
 import type { Recent } from "../usage/usage.ts";
+import type { Offer } from "../store/store.ts";
 
 // What the MCP part needs from the outside. Tests pass a spied or prefilled orchestrator.
 export type Deps = {
   orchestrator: Orchestrator;
   catalog: Catalog; // where skill_search looks: local skills, or the backend
+  store?: { offer(hits: Offer[]): void; ensure(name: string): Promise<void> }; // installs skills the catalog offered; default: only local skills
   recent?: Recent[]; // skills that recently finished successfully, best first; advertised in the instructions
   track?: (e: SearchEvent) => void; // analytics sink (PostHog later); default: drop
 };

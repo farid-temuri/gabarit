@@ -11,7 +11,8 @@
     "build": "bun build --compile src/index.ts --outfile dist/gabarit",
     "lint": "oxlint --deny-warnings && tsc",
     "check": "oxfmt --check && bun run lint && bun test",
-    "fmt": "oxfmt"
+    "fmt": "oxfmt",
+    "release": "bun scripts/release.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",

@@ -2,6 +2,8 @@ import { expect, mock, spyOn, test } from "bun:test";
 import { SEARCH_LIMIT } from "../catalog/catalog.ts";
 import { Orchestrator } from "../orchestrator/orchestrator.ts";
 import { INSTRUCTIONS, TOOLS_BUDGET_CHARS } from "./consts.ts";
+import { Store } from "../store/store.ts";
+import { host, publisher, release, tempRoot } from "../store/utils.ts";
 import { skills, story } from "./utils.ts";
 
 test("a model discovers a skill and completes it through the tools", async () => {
@@ -112,4 +114,31 @@ test("every search is tracked with its need, and misses and bad patterns are tra
   for (const [i, [e]] of track.mock.calls.entries()) {
     expect(e.results).toEqual(calls[i].isError ? [] : calls[i].body.map((s: any) => s.name));
   }
+});
+
+test("a skill that is not installed: search offers it, run downloads it once, scripts run from the download", async () => {
+  const { publicKey, privateKey } = await publisher();
+  const { bytes, source } = await release(privateKey, "text_summarize", "1.0.0");
+  const fetch = host({ [source.url]: bytes });
+  const orchestrator = new Orchestrator({ skills: new Map() });
+  const root = tempRoot();
+  const s = new Store({ skills: orchestrator.skills, root, publicKey, fetch });
+  const catalog = { search: async () => [{ name: "text_summarize", description: "Summarize text.", source }] };
+
+  const { calls } = await story(
+    async (call) => {
+      await call("skill_search", { query: "summar", need: "summarize text" });
+      await call("skill_describe", { name: "text_summarize" });
+      const started = await call("skill_run", { name: "text_summarize", input: { text: "One. Two words here." } });
+      await call("skill_submit", { run_id: started.body.run_id, output: { summary: "Two short sentences." } });
+    },
+    { orchestrator, catalog, store: s },
+  );
+
+  expect(calls.map((c) => c.isError)).toEqual([false, false, false, false]);
+  expect(calls[0].body).toEqual([{ name: "text_summarize", description: "Summarize text." }]);
+  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(orchestrator.skills.get("text_summarize")!.dir).toBe(`${root}/text_summarize@1.0.0`);
+  expect(calls[2].body.context.steps.stats).toEqual({ words: 4, sentences: 2 });
+  expect(calls[3].body.done).toBe(true);
 });

@@ -1,7 +1,10 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "jsPlugins": ["./lint/gabarit.plugin.ts"],
-  "categories": { "correctness": "error", "suspicious": "warn" },
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
   "rules": {
     "gabarit/no-comments": "error",
     "gabarit/bun-only": "error",
@@ -9,10 +12,31 @@
     "gabarit/consts-in-consts": "error"
   },
   "overrides": [
-    { "files": ["**/utils.ts", "**/consts.ts", "**/*.d.ts"], "rules": { "gabarit/no-comments": "off" } },
-    { "files": ["**/*.d.ts"], "rules": { "gabarit/types-in-dts": "off" } },
-    { "files": ["**/consts.ts"], "rules": { "gabarit/consts-in-consts": "off" } },
-    { "files": ["lint/**"], "rules": { "gabarit/bun-only": "off", "gabarit/consts-in-consts": "off" } }
+    {
+      "files": ["**/utils.ts", "**/consts.ts", "**/*.d.ts"],
+      "rules": {
+        "gabarit/no-comments": "off"
+      }
+    },
+    {
+      "files": ["**/*.d.ts"],
+      "rules": {
+        "gabarit/types-in-dts": "off"
+      }
+    },
+    {
+      "files": ["**/consts.ts"],
+      "rules": {
+        "gabarit/consts-in-consts": "off"
+      }
+    },
+    {
+      "files": ["lint/**"],
+      "rules": {
+        "gabarit/bun-only": "off",
+        "gabarit/consts-in-consts": "off"
+      }
+    }
   ],
-  "ignorePatterns": ["dist", "node_modules"]
+  "ignorePatterns": ["bench/.venv", "bench/runs", "dist", "node_modules"]
 }

@@ -4,13 +4,17 @@ export type { Event, Skill } from "./types";
 import type { Deps, Event, ModelStep, Reply, Run, RunScript, Skill } from "./types";
 const ajv = new Ajv({ allErrors: true });
 
+export async function parseSkill(file: string, dir: string): Promise<Skill> {
+  const s = Bun.YAML.parse(await Bun.file(file).text()) as Skill;
+  if (!s?.name || !s.description || !Array.isArray(s.steps)) throw new Error(`bad rails file: ${file}`);
+  return { ...s, input: s.input ?? { type: "object" }, dir };
+}
+
 export async function loadSkills(root: string): Promise<Map<string, Skill>> {
   const skills = new Map<string, Skill>();
-  for await (const rel of new Bun.Glob("*/*.rails.yaml").scan({ cwd: root })) {
-    const file = `${root}/${rel}`;
-    const s = Bun.YAML.parse(await Bun.file(file).text()) as Skill;
-    if (!s?.name || !s.description || !Array.isArray(s.steps)) throw new Error(`bad rails file: ${file}`);
-    skills.set(s.name, { ...s, input: s.input ?? { type: "object" }, dir: `${root}/${rel.split("/")[0]}` });
+  for await (const rel of new Bun.Glob("*/*.rails.yaml").scan({ cwd: root, followSymlinks: true })) {
+    const s = await parseSkill(`${root}/${rel}`, `${root}/${rel.split("/")[0]}`);
+    skills.set(s.name, s);
   }
   return skills;
 }
@@ -109,8 +113,10 @@ export class Orchestrator {
 }
 
 export const spawnScript: RunScript = async (step, ctx, dir) => {
-  const proc = Bun.spawn(step.run, {
+  const [cmd, ...args] = step.run;
+  const proc = Bun.spawn(cmd === "bun" ? [process.execPath, ...args] : step.run, {
     cwd: dir,
+    env: { ...Bun.env, BUN_BE_BUN: "1" },
     stdin: new Blob([JSON.stringify(ctx)]),
     stdout: "pipe",
     stderr: "pipe",

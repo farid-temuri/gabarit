@@ -4,7 +4,7 @@ import { INSTRUCTIONS, RECENT_HEADER, SERVER_INFO, TOOLS } from "./consts.ts";
 import type { Deps, ToolArgs } from "./types";
 
 export async function callTool(
-  { orchestrator, catalog, track = () => {} }: Deps,
+  { orchestrator, catalog, store, track = () => {} }: Deps,
   tool: string,
   a: ToolArgs,
 ): Promise<unknown> {
@@ -15,13 +15,15 @@ export async function callTool(
       try {
         const found = await catalog.search(query, need);
         track({ type: "search", query, need, results: found.map((s) => s.name) });
-        return found;
+        store?.offer(found);
+        return found.map(({ name, description }) => ({ name, description }));
       } catch (e) {
         track({ type: "search", query, need, results: [], error: (e as Error).message });
         throw e;
       }
     }
     case "skill_describe": {
+      await store?.ensure(a.name);
       const s = orchestrator.skills.get(a.name);
       if (!s) throw new Error(`unknown skill: ${a.name}`);
       return {
@@ -32,6 +34,7 @@ export async function callTool(
       };
     }
     case "skill_run":
+      await store?.ensure(a.name);
       return orchestrator.start(a.name, a.input);
     case "skill_submit":
       return orchestrator.submit(a.run_id, a.output);
