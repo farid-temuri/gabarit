@@ -1,0 +1,26 @@
+{
+  "name": "gabarit",
+  "version": "0.0.1",
+  "bin": {
+    "gabarit": "src/index.ts"
+  },
+  "type": "module",
+  "scripts": {
+    "start": "bun src/index.ts",
+    "test": "bun test",
+    "build": "bun build --compile src/index.ts --outfile dist/gabarit",
+    "lint": "oxlint --deny-warnings && tsc",
+    "check": "oxfmt --check && bun run lint && bun test",
+    "fmt": "oxfmt"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "ajv": "^8.20.0"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "typescript": "^7.1.2"
+  }
+}

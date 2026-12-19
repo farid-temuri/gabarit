@@ -1,0 +1,1 @@
+{ "mcpServers": { "gabarit": { "command": "bun", "args": ["src/index.ts"] } } }

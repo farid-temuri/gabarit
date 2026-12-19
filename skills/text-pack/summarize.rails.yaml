@@ -1,0 +1,23 @@
+name: text_summarize
+description: Summarize plain text in one sentence of at most 120 characters, with word and sentence counts.
+input:
+  type: object
+  properties:
+    text: { type: string, minLength: 1 }
+  required: [text]
+steps:
+  - id: stats
+    kind: script
+    run: [bun, scripts/stats.ts]
+  - id: summary
+    kind: model
+    instructions: Write a one-sentence summary of context.input.text, at most 120 characters.
+    schema:
+      type: object
+      properties:
+        summary: { type: string, minLength: 1 }
+      required: [summary]
+      additionalProperties: false
+  - id: verify
+    kind: script
+    run: [bun, scripts/verify.ts]
