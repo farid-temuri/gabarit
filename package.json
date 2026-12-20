@@ -1,6 +1,6 @@
 {
   "name": "gabarit",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "Railed agent skills behind one local MCP: signed, verified, run step by step.",
   "keywords": [
     "agent",
@@ -19,7 +19,6 @@
   },
   "files": [
     "src",
-    "skills",
     "!src/**/*.test.ts"
   ],
   "type": "module",

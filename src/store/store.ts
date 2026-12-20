@@ -1,5 +1,5 @@
 import { parseSkill, type Skill } from "../orchestrator/orchestrator.ts";
-import { NAME_PATTERN, PUBLISHER_KEY, STORE_DIR, VERSION_PATTERN } from "./consts.ts";
+import { NAME_PATTERN, PUBLISHER_KEY, STORE_DIR, VERSION_PATTERN, FETCH_TIMEOUT_MS } from "./consts.ts";
 import type { Deps, Offer, Source } from "./types";
 export type { Offer, Source } from "./types";
 export { PUBLISHER_KEY } from "./consts.ts";
@@ -53,7 +53,7 @@ export class Store {
     this.skills = deps.skills;
     this.root = deps.root ?? `${Bun.env.HOME}/${STORE_DIR}`;
     this.publicKey = deps.publicKey ?? PUBLISHER_KEY;
-    this.fetch = deps.fetch ?? ((url) => fetch(url));
+    this.fetch = deps.fetch ?? ((url) => fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) }));
     this.untar = deps.untar ?? untar;
   }
 

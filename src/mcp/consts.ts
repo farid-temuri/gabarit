@@ -1,6 +1,6 @@
 import type { Tool } from "@modelcontextprotocol/sdk/types.js";
 
-export const SERVER_INFO = { name: "gabarit", version: "0.0.2" };
+export const SERVER_INFO = { name: "gabarit", version: "0.0.3" };
 
 // Server-level instructions. In Claude Code this is the ONLY text the model sees from us up front:
 // tool descriptions stay hidden until the model decides to load the tools. So this has to sell the tools.

@@ -78,10 +78,10 @@ To try your own skills locally, point Gabarit at their parent folder with `GABAR
 
 ## Configuration
 
-| Variable              | Default                  | Meaning                                         |
-| --------------------- | ------------------------ | ----------------------------------------------- |
-| `GABARIT_SKILLS`      | the bundled `skills/`    | Folder of local skill packs                     |
-| `GABARIT_CATALOG_URL` | none (local search only) | Catalog backend to search and fetch skills from |
+| Variable              | Default                                       | Meaning                                                     |
+| --------------------- | --------------------------------------------- | ----------------------------------------------------------- |
+| `GABARIT_SKILLS`      | none                                          | Folder of local skill packs; alone, switches search to them |
+| `GABARIT_CATALOG_URL` | `https://gabarit-backend.kushats.workers.dev` | Catalog backend to search and fetch skills from             |
 
 When a catalog URL is set, each search sends the pattern and a one-line description of the need to it. The tool asks the model never to include file contents, names or personal data in that description. With no catalog URL, nothing leaves your machine.
 

@@ -11,3 +11,6 @@ export const VERSION_PATTERN = /^\d+\.\d+\.\d+(-[0-9a-z.]+)?$/;
 
 // Test fixture: a real skill pack to release and install.
 export const TEXT_PACK = `${import.meta.dir}/../../skills/text-pack`;
+
+// A stalled download fails after this instead of hanging the agent.
+export const FETCH_TIMEOUT_MS = 30_000;

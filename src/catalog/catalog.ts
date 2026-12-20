@@ -1,7 +1,7 @@
 import type { Skill } from "../orchestrator/orchestrator.ts";
-import { MAX_PATTERN_LENGTH, NAME_WEIGHT, SEARCH_LIMIT, SEARCH_PATH } from "./consts.ts";
+import { FETCH_TIMEOUT_MS, MAX_PATTERN_LENGTH, NAME_WEIGHT, SEARCH_LIMIT, SEARCH_PATH } from "./consts.ts";
 import type { Catalog, Hit, LocalDeps, RemoteDeps } from "./types";
-export { SEARCH_LIMIT } from "./consts.ts";
+export { CATALOG_URL, SEARCH_LIMIT } from "./consts.ts";
 export type { Catalog, Hit } from "./types";
 
 export function search(skills: Map<string, Skill>, query: string, limit = SEARCH_LIMIT): Hit[] {
@@ -52,6 +52,7 @@ export class RemoteCatalog implements Catalog {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ query, need }),
+        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
       }),
     );
     if (!res.ok) {

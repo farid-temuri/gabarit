@@ -13,3 +13,9 @@ export const SEARCH_PATH = "/search";
 
 // Base URL of the fake backend in tests. .test never resolves (RFC 2606).
 export const TEST_URL = "https://catalog.test";
+
+// Default public catalog. GABARIT_SKILLS alone switches to local search; GABARIT_CATALOG_URL overrides.
+export const CATALOG_URL = "https://gabarit-backend.kushats.workers.dev";
+
+// A stalled catalog fails the search after this instead of hanging the agent.
+export const FETCH_TIMEOUT_MS = 10_000;
