@@ -40,6 +40,10 @@ Railed agent skills, measured to beat the originals, delivered to every harness 
 - Search is a grep -iE pattern over names and descriptions, ranked by hit count (name hits weigh 3). No synonyms or embeddings.
 - Every search reports `{query, need, results}` to a `track` dep that drops it for now. Searches with no results show what to build next. Before it sends anywhere (PostHog), it needs an opt-out and a clear note to users that `need` leaves their machine.
 
+- Proof runs use a macOS sandbox (bench/sandbox), so they only run on a Mac. The computer name stays reachable
+  inside it; the publish guard blocks any plan that printed it.
+- Proof run files are GitHub release assets (one release per plan, under 1000 assets): R2 is not enabled yet.
+
 ## Code rules
 
 See [CLAUDE.md](CLAUDE.md).
@@ -96,3 +100,14 @@ assigned, not chosen by the model. All 13 runs passed.
 - No fixed turn target: the model decides how many turns it takes. A railed skill can only shorten the path. The
   claim to measure is relative: same task, same starting context, same pass rate, fewer turns and tokens than both
   Anthropic's skill (22 turns, 10M at 500k) and no skill (8 turns, 3.8M).
+
+### 2026-12-22: proof pipeline dry run, pdf-merge, 4 flows × 1 run × 3 setups (Sonnet 5.5)
+
+All 12 runs scored full marks: plain Claude merges, interleaves duplex scans, fixes EXIF rotation and adds bookmarks in
+8–23 s. Anthropic's pdf skill was never loaded. The Gabarit tool was used in 2 of 4 runs; in one the model loaded
+skill_run but not skill_submit (Claude Code loads MCP tools on demand), answered the plan step through skill_run, got
+"bad input" twice and finished with Python. Fixed: the server instructions name the whole cycle, and every reply that
+waits for a step says to answer with skill_submit. The run also showed `ls -l` printing the host username: the sandbox
+now blocks name lookups. Having the Gabarit MCP installed costs context even when unused (62k → 108k tokens on the
+folder flow). Conclusion so far: at this depth Sonnet needs no tool for PDF merging; a win has to come from speed and
+context, or from harder flows.

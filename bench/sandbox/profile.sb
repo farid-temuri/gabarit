@@ -1,0 +1,13 @@
+(version 1)
+(allow default)
+(deny file-read* file-write* (subpath "/Users"))
+(deny file-read* file-write* (subpath "/private/tmp/gabarit-bench/jobs"))
+(allow file-read* file-write* (subpath (param "JOB")))
+(deny mach-lookup
+  (global-name "com.apple.system.opendirectoryd.libinfo")
+  (global-name "com.apple.system.opendirectoryd.membership")
+  (global-name "com.apple.system.DirectoryService.libinfo_v1")
+  (global-name "com.apple.system.DirectoryService.membership_v1"))
+(deny file-read* (literal "/etc/passwd") (literal "/private/etc/passwd") (literal "/etc/group") (literal "/private/etc/group")
+  (literal "/etc/master.passwd") (literal "/private/etc/master.passwd"))
+(deny sysctl-read (sysctl-name "kern.hostname"))

@@ -9,6 +9,17 @@ export function metrics(transcript: string): Metrics {
   const result = lines.find((m) => m.type === "result") ?? {};
   const usage = result.usage ?? {};
   const toolUses = lines.flatMap((m) => (m.message?.content ?? []).filter((c: any) => c.type === "tool_use"));
+  const peak = Math.max(
+    0,
+    ...lines
+      .filter((m) => m.type === "assistant" && m.message?.usage)
+      .map(
+        (m) =>
+          (m.message.usage.input_tokens ?? 0) +
+          (m.message.usage.cache_creation_input_tokens ?? 0) +
+          (m.message.usage.cache_read_input_tokens ?? 0),
+      ),
+  );
   const tokensIn = (usage.input_tokens ?? 0) + (usage.cache_creation_input_tokens ?? 0);
   const tokensCached = usage.cache_read_input_tokens ?? 0;
   const tokensOut = usage.output_tokens ?? 0;
@@ -27,5 +38,6 @@ export function metrics(transcript: string): Metrics {
       toolUses.some((c: any) => c.name === "Skill") ||
       toolUses.some((c: any) => JSON.stringify(c.input).includes(".claude/skills/")),
     ended: result.subtype ?? "killed",
+    peak_context: peak,
   };
 }
