@@ -111,3 +111,11 @@ waits for a step says to answer with skill_submit. The run also showed `ls -l` p
 now blocks name lookups. Having the Gabarit MCP installed costs context even when unused (62k → 108k tokens on the
 folder flow). Conclusion so far: at this depth Sonnet needs no tool for PDF merging; a win has to come from speed and
 context, or from harder flows.
+
+### 2026-12-22: pdf-merge pilot, published (4 flows × 10 runs × 3 setups, Sonnet 5.5)
+
+https://gabarit-web.kushats.workers.dev/skills/pdf-merge. Full marks: Gabarit 39/40, Anthropic pdf skill 39/40, plain
+Claude 40/40; the two misses were model calls that stalled until the 15-minute limit. Median time 16 s / 10 s / 11 s,
+peak context 26k / 21k / 21k. The Gabarit tool was used in 40/40 runs, the Anthropic skill in 11/40. Nothing unasked
+was added in any run. Verdict: did not make it. Every flow is solved by plain Sonnet in one short script; the rails add
+about four round trips (search, describe, run, submit) and no score.

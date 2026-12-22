@@ -316,7 +316,7 @@ async function publish(id: string) {
     await sh(["rm", "-f", `${dir}/work.zip`]);
     await sh(["zip", "-qr", "../work.zip", ".", "-x", ".claude/*"], { cwd: `${dir}/work` });
     for (const f of ["transcript.jsonl", "result.json", "expected.json", "stderr.txt", "work.zip"]) {
-      if (!(await Bun.file(`${dir}/${f}`).exists())) continue;
+      if (!(await Bun.file(`${dir}/${f}`).exists()) || Bun.file(`${dir}/${f}`).size === 0) continue;
       await sh(["cp", `${dir}/${f}`, `${planDir(id)}/assets/${r.id}--${f}`]);
       assets.push(`${planDir(id)}/assets/${r.id}--${f}`);
     }
@@ -345,8 +345,16 @@ async function publish(id: string) {
       ],
       { cwd: ROOT },
     );
-  for (let i = 0; i < assets.length; i += 50)
-    await sh(["gh", "release", "upload", tag, "--clobber", ...assets.slice(i, i + 50)], { cwd: ROOT });
+  for (let i = 0; i < assets.length; i += 10)
+    for (let attempt = 1; ; attempt++) {
+      try {
+        await sh(["gh", "release", "upload", tag, "--clobber", ...assets.slice(i, i + 10)], { cwd: ROOT });
+        break;
+      } catch (e) {
+        if (attempt === 3) throw e;
+        await sleep(5000 * attempt);
+      }
+    }
   console.log(`uploaded ${assets.length} files to release ${tag}`);
   const body = {
     plan: p,
