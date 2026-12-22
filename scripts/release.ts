@@ -22,6 +22,7 @@ if (!dir) throw new Error(`no skill named ${name} under skills/`);
 if (sh(["git", "status", "--porcelain", "--", dir])) throw new Error(`${dir} has uncommitted changes: commit first`);
 if (sh(["git", "tag", "--list", tag])) throw new Error(`tag ${tag} already exists: versions never change`);
 
+sh(["bun", "scripts/build-pack.ts", dir]);
 const keyFile = Bun.env.GABARIT_PUBLISHER_KEY ?? `${Bun.env.HOME}/.gabarit/publisher.key`;
 const bytes = await pack(dir);
 const file = `${name}-${version}.tgz`;
