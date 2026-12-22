@@ -3,7 +3,10 @@ import { loadSkills } from "../orchestrator/orchestrator.ts";
 import { type Catalog, LocalCatalog, RemoteCatalog } from "./catalog.ts";
 import { SEARCH_PATH, TEST_URL } from "./consts.ts";
 
-export const skills = await loadSkills(`${import.meta.dir}/../../skills`);
+// Tests use only the example skill, so adding real skills to skills/ never changes their expectations.
+export const skills = new Map(
+  [...(await loadSkills(`${import.meta.dir}/../../skills`))].filter(([name]) => name === "text_summarize"),
+);
 
 // Test utils: a fake backend that answers the way the real one must, by running the local search.
 // The spy keeps every Request, so tests can check method, path, and what went in the body.

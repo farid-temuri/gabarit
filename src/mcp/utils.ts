@@ -5,7 +5,10 @@ import { loadSkills, Orchestrator } from "../orchestrator/orchestrator.ts";
 import { createServer } from "./mcp.ts";
 import type { Call, Deps, ToolArgs } from "./types";
 
-export const skills = await loadSkills(`${import.meta.dir}/../../skills`);
+// Tests use only the example skill, so adding real skills to skills/ never changes their expectations.
+export const skills = new Map(
+  [...(await loadSkills(`${import.meta.dir}/../../skills`))].filter(([name]) => name === "text_summarize"),
+);
 
 // Test utils: a real MCP client talks to the server over an in-memory pipe, the same protocol a harness speaks.
 // `call` records every tool call so assertions can look at the whole conversation afterwards.

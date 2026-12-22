@@ -2,7 +2,10 @@
 import { loadSkills, Orchestrator } from "./orchestrator.ts";
 import type { Deps, Event } from "./types";
 
-export const skills = await loadSkills(`${import.meta.dir}/../../skills`);
+// Tests use only the example skill, so adding real skills to skills/ never changes their expectations.
+export const skills = new Map(
+  [...(await loadSkills(`${import.meta.dir}/../../skills`))].filter(([name]) => name === "text_summarize"),
+);
 
 export async function story(play: (o: Orchestrator) => Promise<unknown>, deps: Partial<Deps> = {}) {
   const trace: Event[] = [];

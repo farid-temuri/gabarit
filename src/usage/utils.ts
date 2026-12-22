@@ -3,7 +3,10 @@ import { loadSkills, Orchestrator } from "../orchestrator/orchestrator.ts";
 import type { Store } from "./types";
 import { Usage } from "./usage.ts";
 
-export const skills = await loadSkills(`${import.meta.dir}/../../skills`);
+// Tests use only the example skill, so adding real skills to skills/ never changes their expectations.
+export const skills = new Map(
+  [...(await loadSkills(`${import.meta.dir}/../../skills`))].filter(([name]) => name === "text_summarize"),
+);
 
 // Test utils: one "session" = a fresh Usage loaded from a shared in-memory disk, wired to a fresh orchestrator,
 // the same way src/index.ts wires the real ones. The clock ticks by one per call so recency is deterministic.

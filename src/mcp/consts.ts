@@ -8,7 +8,13 @@ export const INSTRUCTIONS = [
   "Gabarit holds railed skills: step-by-step procedures where scripts do the exact work and check every step you contribute, so the result is verified instead of hoped for.",
   "Before doing a task freehand, call skill_search with a grep -iE pattern covering every angle of it (e.g. 'pdf|invoice|extract.*table') and a one-line need. This matters most for files, documents, PDFs, data extraction, conversions, counting, formatting, and anything with a checkable result.",
   "If a skill matches, run it rather than doing the work yourself. If nothing matches, carry on as usual: a search costs one short call.",
+  "A run is: skill_run starts it, then answer each step it returns with skill_submit {run_id, output} until it is done. Load skill_search, skill_run and skill_submit together.",
 ].join("\n");
+
+// Added to every reply that waits for the model: in the dry run of 2026-12-22 the model answered a step by calling
+// skill_run again, because it had not loaded skill_submit.
+export const NEXT_STEP =
+  "Answer this step with skill_submit {run_id, output}, output matching schema. Do not call skill_run again for it.";
 
 // Heads the list of skills that recently finished successfully for this user.
 export const RECENT_HEADER = "Skills that recently worked here (successful runs):";

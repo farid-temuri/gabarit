@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { LocalCatalog } from "../catalog/catalog.ts";
 import { Orchestrator } from "../orchestrator/orchestrator.ts";
 import type { Recent } from "../usage/usage.ts";
-import { INSTRUCTIONS, RECENT_HEADER } from "./consts.ts";
+import { INSTRUCTIONS, NEXT_STEP, RECENT_HEADER } from "./consts.ts";
 import { callTool, instructions } from "./mcp.ts";
 import { skills } from "./utils.ts";
 
@@ -19,7 +19,11 @@ describe("callTool: results", () => {
       args: { name: "text_summarize" },
       want: { name: "text_summarize", steps: ["stats (script)", "summary (model)", "verify (script)"] },
     },
-    { tool: "skill_run", args: { name: "text_summarize", input: { text: "Hi." } }, want: { step: "summary" } },
+    {
+      tool: "skill_run",
+      args: { name: "text_summarize", input: { text: "Hi." } },
+      want: { step: "summary", next: NEXT_STEP },
+    },
   ])("$tool $args", async ({ tool, args, want }) => {
     expect(await callTool(deps(), tool, args)).toMatchObject(want);
   });

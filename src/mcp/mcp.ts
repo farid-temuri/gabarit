@@ -1,6 +1,6 @@
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
-import { INSTRUCTIONS, RECENT_HEADER, SERVER_INFO, TOOLS } from "./consts.ts";
+import { INSTRUCTIONS, NEXT_STEP, RECENT_HEADER, SERVER_INFO, TOOLS } from "./consts.ts";
 import type { Deps, ToolArgs } from "./types";
 
 export async function callTool(
@@ -35,13 +35,15 @@ export async function callTool(
     }
     case "skill_run":
       await store?.ensure(a.name);
-      return orchestrator.start(a.name, a.input);
+      return withNext(await orchestrator.start(a.name, a.input));
     case "skill_submit":
-      return orchestrator.submit(a.run_id, a.output);
+      return withNext(await orchestrator.submit(a.run_id, a.output));
     default:
       throw new Error(`unknown tool: ${tool}`);
   }
 }
+
+const withNext = (reply: object) => ("step" in reply ? { ...reply, next: NEXT_STEP } : reply);
 
 export function instructions({ orchestrator, recent = [] }: Pick<Deps, "orchestrator" | "recent">): string {
   const known = recent.filter((r) => orchestrator.skills.has(r.name));
