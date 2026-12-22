@@ -19,7 +19,7 @@ export function search(skills: Map<string, Skill>, query: string, limit = SEARCH
     .filter((x) => x.score > 0)
     .toSorted((a, b) => b.score - a.score)
     .slice(0, limit)
-    .map(({ s }) => ({ name: s.name, description: s.description }));
+    .map(({ s }) => ({ name: s.name, description: s.description, input: s.input }));
 }
 
 export class LocalCatalog implements Catalog {

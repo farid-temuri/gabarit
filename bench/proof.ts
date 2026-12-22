@@ -4,6 +4,7 @@ import {
   PROOF_ARMS,
   PROOF_BUDGET_USD,
   PROOF_DIR,
+  PROOF_MAX_ATTEMPTS,
   PROOF_MODEL,
   PROOF_PARALLEL,
   PROOF_RUNS_PER_ARM,
@@ -143,7 +144,8 @@ async function run(id: string) {
   const p = await readPlan(id);
   const done = async (j: Job) => {
     const f = Bun.file(`${jobDir(p, j)}/result.json`);
-    return (await f.exists()) && (await f.json()).status !== "limited";
+    if ((await f.exists()) && (await f.json()).status !== "limited") return true;
+    return (await setAside(p, j)).length >= PROOF_MAX_ATTEMPTS;
   };
   const queue: Job[] = [];
   for (const j of p.jobs) if (!(await done(j))) queue.push(j);
@@ -157,6 +159,17 @@ async function run(id: string) {
         pauseUntil = Date.now() + LIMIT_BACKOFF_MS;
         queue.push(j);
         console.log(`LIMIT ${j.id}: pausing ${LIMIT_BACKOFF_MS / 60000} min`);
+        continue;
+      }
+      if (r.status === "done" && j.arm !== "plain" && !r.metrics.tool_used) {
+        const n = (await setAside(p, j)).length + 1;
+        await sh(["mv", jobDir(p, j), `${jobDir(p, j)}-unused${n}`]);
+        const f = `${jobDir(p, j)}-unused${n}/result.json`;
+        await Bun.write(f, JSON.stringify({ ...r, id: `${j.id}-unused${n}`, status: "unused" }, null, 2));
+        console.log(
+          `UNUSED ${j.id}: attempt ${n} did not use its tool${n < PROOF_MAX_ATTEMPTS ? ", retrying" : ", giving up"}`,
+        );
+        if (n < PROOF_MAX_ATTEMPTS) queue.push(j);
         continue;
       }
       const g = r.grade;
@@ -193,20 +206,28 @@ async function regrade(id: string) {
   await report(id);
 }
 
+async function setAside(p: Plan, j: Job) {
+  return [...new Bun.Glob(`${j.id}-unused*/result.json`).scanSync({ cwd: planDir(p.id) })];
+}
+
 async function results(p: Plan) {
   const rows: JobResult[] = [];
   for (const j of p.jobs) {
     const f = Bun.file(`${jobDir(p, j)}/result.json`);
     if (await f.exists()) rows.push(await f.json());
+    for (const rel of await setAside(p, j)) rows.push(await Bun.file(`${planDir(p.id)}/${rel}`).json());
   }
   return rows;
 }
 
-const group = (rs: JobResult[], planned: number) => ({
+const scored = (r: JobResult) => r.status === "done" || r.status === "error";
+
+const group = (rs: JobResult[], planned: number, unused = 0) => ({
   planned,
   completed: rs.length,
+  attempts: rs.length + unused,
   full_marks: rs.filter((r) => r.grade?.full_marks).length,
-  mean_score: rs.length ? rs.reduce((a, r) => a + (r.grade?.score ?? 0), 0) / planned : 0,
+  mean_score: rs.length ? rs.reduce((a, r) => a + (r.grade?.score ?? 0), 0) / rs.length : 0,
   wall_s: { median: median(rs.map((r) => r.metrics.wall_s)), p90: p90(rs.map((r) => r.metrics.wall_s)) },
   peak_context: {
     median: median(rs.map((r) => r.metrics.peak_context)),
@@ -227,7 +248,8 @@ const group = (rs: JobResult[], planned: number) => ({
 
 function summarize(p: Plan, rows: JobResult[]) {
   const n = p.scenarios.length * p.runs_per_arm;
-  const done = rows.filter((r) => r.status !== "limited");
+  const done = rows.filter(scored);
+  const unused = (pred: (r: JobResult) => boolean) => rows.filter((r) => r.status === "unused" && pred(r)).length;
   const items = [...new Set(done.flatMap((r) => (r.grade?.items ?? []).map((i) => `${r.scenario}/${i.id}`)))];
   return {
     plan: p.id,
@@ -250,6 +272,7 @@ function summarize(p: Plan, rows: JobResult[]) {
             group(
               done.filter((r) => r.arm === a && r.scenario === s.name),
               p.runs_per_arm,
+              unused((r) => r.arm === a && r.scenario === s.name),
             ),
           ]),
         ),
@@ -281,12 +304,12 @@ async function report(id: string) {
   console.log(
     `\n${p.tool} · ${p.model} · ${p.scenarios.length} scenarios × ${p.runs_per_arm} runs · rubric v${s.rubric}`,
   );
-  console.log("arm         done  full   score  time(med/p90)  peak ctx  tokens  turns  cost(med)  tool used  unasked");
+  console.log("arm         done  full   score  time(med/p90)  peak ctx  tokens  turns  cost(med)  used/tries  unasked");
   for (const [a, g] of Object.entries(s.arms))
     console.log(
-      `${a.padEnd(11)} ${String(g.completed).padStart(4)}  ${`${g.full_marks}/${g.planned}`.padStart(5)}  ${(g.mean_score * 100).toFixed(0).padStart(4)}%  ` +
+      `${a.padEnd(11)} ${String(g.completed).padStart(4)}  ${`${g.full_marks}/${g.completed}`.padStart(5)}  ${(g.mean_score * 100).toFixed(0).padStart(4)}%  ` +
         `${`${g.wall_s.median.toFixed(0)}/${g.wall_s.p90.toFixed(0)}s`.padStart(13)}  ${k(g.peak_context.median).padStart(8)}  ${k(g.tokens_total.median).padStart(6)}  ` +
-        `${String(g.turns).padStart(5)}  ${`$${g.cost_usd.median.toFixed(2)}`.padStart(9)}  ${String(g.tool_used).padStart(9)}  ${String(g.unasked).padStart(7)}`,
+        `${String(g.turns).padStart(5)}  ${`$${g.cost_usd.median.toFixed(2)}`.padStart(9)}  ${`${g.tool_used}/${g.attempts}`.padStart(10)}  ${String(g.unasked).padStart(7)}`,
     );
 }
 

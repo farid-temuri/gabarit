@@ -57,3 +57,7 @@ describe("remote: backend answers", () => {
     else await expect(r).rejects.toThrow(want.error);
   });
 });
+
+test.each([{ query: "summar" }, { query: "TEXT" }])("hits carry the input schema: $query", ({ query }) => {
+  for (const h of search(skills, query)) expect(h.input).toEqual(skills.get(h.name)!.input);
+});

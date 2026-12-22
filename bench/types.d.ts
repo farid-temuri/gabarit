@@ -67,7 +67,7 @@ export type Grade = {
 };
 
 export type JobResult = Job & {
-  status: "done" | "limited" | "error";
+  status: "done" | "limited" | "error" | "unused"; // unused: a tool arm run that never called its tool, set aside and retried
   error?: string;
   started_at: string;
   metrics: Metrics & { tool_used: boolean };

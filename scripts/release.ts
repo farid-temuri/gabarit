@@ -14,9 +14,10 @@ const sh = (cmd: string[]) => {
 
 let dir = "";
 let description = "";
+let input: object = {};
 for (const rel of new Bun.Glob("skills/*/*.rails.yaml").scanSync()) {
   const s = await parseSkill(rel, rel.slice(0, rel.lastIndexOf("/")));
-  if (s.name === name) ({ dir, description } = s);
+  if (s.name === name) ({ dir, description, input } = s);
 }
 if (!dir) throw new Error(`no skill named ${name} under skills/`);
 if (sh(["git", "status", "--porcelain", "--", dir])) throw new Error(`${dir} has uncommitted changes: commit first`);
@@ -37,7 +38,7 @@ const source: Source = {
 };
 const bad = checkSource(name, source);
 if (bad) throw new Error(bad);
-const body = { name, description, source };
+const body = { name, description, input, source };
 if (dry) {
   console.log(JSON.stringify(body, null, 2));
   process.exit(0);

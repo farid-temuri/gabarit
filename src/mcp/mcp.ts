@@ -16,7 +16,7 @@ export async function callTool(
         const found = await catalog.search(query, need);
         track({ type: "search", query, need, results: found.map((s) => s.name) });
         store?.offer(found);
-        return found.map(({ name, description }) => ({ name, description }));
+        return found.map(({ name, description, input }) => ({ name, description, ...(input && { input }) }));
       } catch (e) {
         track({ type: "search", query, need, results: [], error: (e as Error).message });
         throw e;

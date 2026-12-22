@@ -8,7 +8,7 @@ export const INSTRUCTIONS = [
   "Gabarit holds railed skills: step-by-step procedures where scripts do the exact work and check every step you contribute, so the result is verified instead of hoped for.",
   "Before doing a task freehand, call skill_search with a grep -iE pattern covering every angle of it (e.g. 'pdf|invoice|extract.*table') and a one-line need. This matters most for files, documents, PDFs, data extraction, conversions, counting, formatting, and anything with a checkable result.",
   "If a skill matches, run it rather than doing the work yourself. If nothing matches, carry on as usual: a search costs one short call.",
-  "A run is: skill_run starts it, then answer each step it returns with skill_submit {run_id, output} until it is done. Load skill_search, skill_run and skill_submit together.",
+  "Search results carry each skill's input schema: call skill_run right away. If it returns a step, answer with skill_submit {run_id, output} until done. Load skill_search, skill_run and skill_submit together.",
 ].join("\n");
 
 // Added to every reply that waits for the model: in the dry run of 2026-12-22 the model answered a step by calling
@@ -23,7 +23,8 @@ export const RECENT_HEADER = "Skills that recently worked here (successful runs)
 export const TOOLS: Tool[] = [
   {
     name: "skill_search",
-    description: "Find railed skills for a task. Returns up to 5 names with one-line descriptions, best match first.",
+    description:
+      "Find railed skills for a task. Returns up to 5, best match first, each with its input schema: call skill_run directly.",
     inputSchema: {
       type: "object",
       properties: {

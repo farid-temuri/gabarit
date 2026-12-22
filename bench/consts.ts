@@ -66,3 +66,6 @@ export const TOOLS_UNDER_TEST: Record<string, import("./types").ToolUnderTest> =
 };
 export const ROOT = `${import.meta.dir}/..`;
 export const PY = `${import.meta.dir}/.venv/bin/python`;
+// A tool arm's run counts only if it used its tool. Runs that did not are set aside (published, not scored) and the
+// job is tried again, up to this many attempts in all.
+export const PROOF_MAX_ATTEMPTS = 5;

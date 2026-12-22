@@ -1,4 +1,4 @@
-// One input after inspect. Pages of a PDF are [width, height, rotation] in points; an image is one page.
+// One input file after inspection. Pages of a PDF are [width, height, rotation] in points; an image is one page.
 export type Input = {
   file: string;
   kind: "pdf" | "image";
@@ -7,12 +7,14 @@ export type Input = {
   image?: { width: number; height: number; upright_rotation: number };
 };
 
-export type PlanPage = { file: string; page: number; rotate?: 0 | 90 | 180 | 270 };
+export type Part = { file: string; pages?: string; rotate?: 90 | 180 | 270; bookmark?: string };
 export type Bookmark = { title: string; page: number };
-export type Plan = { pages: PlanPage[]; title?: string; bookmarks?: Bookmark[] };
+
+// One output page: which file and page (from 1) it comes from, and the extra rotation asked for.
+export type OutPage = { file: string; page: number; rotate: number };
 
 // What each script gets on stdin from the engine.
 export type Ctx = {
-  input: { files: string[]; output: string };
-  steps: { inspect?: { files: Input[]; skipped: string[] }; plan?: Plan; merge?: { output: string } };
+  input: { parts: Part[]; collate?: boolean; bookmark_files?: boolean; title?: string; output: string };
+  steps: { merge?: { pages: OutPage[]; bookmarks: Bookmark[]; inputs: Input[] } };
 };

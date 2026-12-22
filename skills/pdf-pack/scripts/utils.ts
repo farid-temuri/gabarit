@@ -1,6 +1,6 @@
 import { PDFArray, PDFDocument, PDFHexString, PDFName, PDFNull, PDFDict, PDFRef, degrees } from "pdf-lib";
 import { A4, EXIF_ROTATION, IMAGE_EXT, IMAGE_MARGIN, PDF_EXT } from "./consts.ts";
-import type { Bookmark, Input } from "./types";
+import type { Bookmark, Ctx, Input, OutPage, Part } from "./types";
 
 export const naturalSort = (names: string[]) =>
   names.toSorted(new Intl.Collator("en", { numeric: true, sensitivity: "base" }).compare);
@@ -129,4 +129,71 @@ export function readOutline(doc: PDFDocument): Bookmark[] {
     item = item.lookupMaybe(PDFName.of("Next"), PDFDict);
   }
   return out;
+}
+
+// "1-3,5,8-z,z-1" over a file of n pages -> page numbers from 1, in the order written. z is the last page.
+export function parseRange(spec: string | undefined, n: number) {
+  if (!spec?.trim()) return Array.from({ length: n }, (_, i) => i + 1);
+  const num = (t: string) => {
+    const v = t.trim().toLowerCase() === "z" ? n : Number(t.trim());
+    if (!Number.isInteger(v) || v < 1 || v > n)
+      throw new Error(`page "${t.trim()}" is not between 1 and ${n} in "${spec}"`);
+    return v;
+  };
+  return spec.split(",").flatMap((tok) => {
+    const [a, b] = tok.split("-");
+    if (b === undefined) return [num(a)];
+    const [from, to] = [num(a), num(b)];
+    const step = from <= to ? 1 : -1;
+    return Array.from({ length: Math.abs(to - from) + 1 }, (_, i) => from + i * step);
+  });
+}
+
+const stem = (file: string) => file.slice(file.lastIndexOf("/") + 1).replace(/\.[^.]+$/, "");
+
+// Turns the request into the exact list of output pages and where each bookmark lands.
+export async function layout(input: Ctx["input"]) {
+  const parts: (Part & { info: Input; list: number[] })[] = [];
+  for (const part of input.parts) {
+    const { files } = await expand([part.file]);
+    if (!files.length) throw new Error(`no PDF or image at ${part.file}`);
+    for (const [i, file] of files.entries()) {
+      const info = await inspectFile(file);
+      parts.push({
+        ...part,
+        file,
+        bookmark: i === 0 ? part.bookmark : undefined,
+        info,
+        list: parseRange(files.length > 1 ? undefined : part.pages, info.pages),
+      });
+    }
+  }
+  const pages: (OutPage & { part: number })[] = [];
+  if (input.collate) {
+    for (let k = 0; parts.some((p) => k < p.list.length); k++)
+      parts.forEach(
+        (p, i) => k < p.list.length && pages.push({ file: p.file, page: p.list[k], rotate: p.rotate ?? 0, part: i }),
+      );
+  } else
+    parts.forEach((p, i) =>
+      p.list.forEach((page) => pages.push({ file: p.file, page, rotate: p.rotate ?? 0, part: i })),
+    );
+  const first = (pred: (x: (typeof pages)[number]) => boolean) => pages.findIndex(pred) + 1;
+  const bookmarks: Bookmark[] = parts.flatMap((p, i) =>
+    p.bookmark ? [{ title: p.bookmark, page: first((x) => x.part === i) }] : [],
+  );
+  if (input.bookmark_files) {
+    const seen = new Set<string>();
+    for (const x of pages)
+      if (!seen.has(x.file)) {
+        seen.add(x.file);
+        bookmarks.push({ title: stem(x.file), page: first((y) => y.file === x.file) });
+      }
+  }
+  bookmarks.sort((a, b) => a.page - b.page);
+  return {
+    pages: pages.map((x) => ({ file: x.file, page: x.page, rotate: x.rotate })),
+    bookmarks,
+    inputs: [...new Map(parts.map((p) => [p.file, p.info])).values()],
+  };
 }
