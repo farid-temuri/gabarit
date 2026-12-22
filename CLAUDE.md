@@ -4,6 +4,13 @@ What the product is and why: [DESIGN.md](DESIGN.md). `src/orchestrator/` is the 
 
 Run `bun run check` before calling anything done. It runs oxfmt, oxlint, tsc and the tests. Rules marked **(lint)** fail it.
 
+## Repos
+
+Gabarit is two sibling repos under `~/Documents/GitHub/`. Work across both from either chat:
+
+- `gabarit/` (https://github.com/farid-temuri/gabarit): the npm package, the stdio MCP client and orchestrator.
+- `gabarit-backend/` (https://github.com/farid-temuri/gabarit-backend): the catalog Cloudflare Worker (`src/`, `migrations/`) and the Nuxt site (`web/`: public catalog and admin). Deployed at https://gabarit-backend.kushats.workers.dev.
+
 ## Runtime and tools
 
 - Bun only. Use Bun APIs (`Bun.file`, `Bun.Glob`, `Bun.spawn`, `Bun.YAML`, `Bun.randomUUIDv7`…). No `node:` or Node builtin imports. **(lint: `gabarit/bun-only`)**
